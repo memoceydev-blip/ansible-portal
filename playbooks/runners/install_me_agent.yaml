@@ -1,0 +1,10 @@
+- hosts: all
+  gather_facts: no
+  become: yes
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/install_me_agent.yaml"
+    
+  tasks:
+  - name: install Manage Engine agent
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/install_me_agent.yaml"
+  

@@ -1,0 +1,9 @@
+---
+- name: Create dedicated Ansible service user
+  hosts: all
+  become: yes
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/create_ansible_user.yaml"
+
+  tasks:
+  - include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/create_user.yaml" 

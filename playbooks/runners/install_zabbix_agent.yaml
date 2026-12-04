@@ -1,0 +1,12 @@
+- hosts: all
+  gather_facts: no
+  become: yes
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/update_ubuntu_repos.yaml"
+    
+  tasks:
+  - import_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/update_ca_certs.yaml"
+  - import_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/update_ubuntu_repos.yaml"
+  - name: install zabbix agent
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/install_zabbix_agent.yaml"
+  

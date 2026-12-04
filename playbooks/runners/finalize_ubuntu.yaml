@@ -1,0 +1,63 @@
+- hosts: all
+  remote_user: user
+  gather_facts: no
+  become: yes
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/join_ad.yml"
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/apply_cis_lvl1.yaml"
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/update_ubuntu_repos.yaml"
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/disable_initial_user.yaml"
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/reset_ssh_user_keys.yaml"
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/create_ansible_user.yaml"
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/install_zabbix_agent.yaml"
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/update_ca_certs.yaml"
+ 
+  vars_prompt:
+  - name: ad_password
+    prompt: "Enter the Active Directory password"
+    private: yes
+    
+  tasks:
+  - name: "Creating ansbile user for future ansible usage"
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/create_user.yaml"
+  - name: "Adding keys to ansible user" 
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/reset_ssh_user_keys.yaml"
+  - name: "Updating CA certificates"
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/update_ca_certs.yaml"
+  - name: "Updating repos files"
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/update_ubuntu_repos.yaml"
+  - name: "Full upgrade and reboot(if necessary)"
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/ubuntu_full_upgrade_and_reboot.yaml"
+  - name: "Host joining to AD domain named {{ ad_realm}} " 
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/join_ad.yaml"
+  - name: "Applyin CIS level 1 hardening"
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/apply_cis_lvl1.yaml"
+  - name: "install zabbix agent"
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/install_zabbix_agent.yaml"
+  - name: Flush handlers before health check
+    ansible.builtin.meta: flush_handlers
+  - name: "Disable initial user"
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/disable_initial_user.yaml"
+
+  handlers:
+    - name: Reload nftables
+      ansible.builtin.command:
+        cmd: nft -f /etc/nftables.conf
+      changed_when: true
+
+    - name: Restart rsyslog
+      ansible.builtin.systemd:
+        name: rsyslog
+        state: restarted
+
+    - name: Load auditd rules
+      ansible.builtin.command:
+        cmd: augenrules --load
+      changed_when: true
+      failed_when: false # Avoid failing if CIS immutable mode (-e 2) requires a reboot
+
+    - name: Restart auditd
+      ansible.builtin.service:
+        name: auditd
+        state: restarted
+        use: service

@@ -1,0 +1,4 @@
+- hosts: all
+  gather_facts: no
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/update_ubuntu_repos.yaml"  

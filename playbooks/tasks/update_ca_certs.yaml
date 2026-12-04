@@ -1,0 +1,11 @@
+- name: Copy root certificate
+  ansible.builtin.copy:
+    src: "/usr/local/share/ca-certificates/{{ item }}"
+    dest: "/usr/local/share/ca-certificates/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  with_items: "{{ ca_certs }}"
+- name: Update ca
+  command: update-ca-certificates
+

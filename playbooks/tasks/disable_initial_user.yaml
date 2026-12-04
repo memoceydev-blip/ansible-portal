@@ -1,0 +1,5 @@
+- include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/disable_user.yaml"
+- name: Remove NOPASSWD file if it exists
+  ansible.builtin.file:
+    path: "/etc/sudoers.d/user"
+    state: absent 

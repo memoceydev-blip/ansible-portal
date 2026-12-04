@@ -1,0 +1,4 @@
+log_group: "log_auditors"
+# List of trusted management IPs or CIDR ranges allowed to SSH (port 22)
+manager_ips: []
+

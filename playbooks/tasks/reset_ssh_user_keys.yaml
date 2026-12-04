@@ -1,0 +1,29 @@
+---
+- name: Ensure .ssh directory exists with proper permissions
+  ansible.builtin.file:
+    path: "/var/lib/ansible-user/.ssh"
+    state: directory
+    owner: "ansible-user"
+    group: "ansible-user"
+    mode: '0700'
+
+- name: Remove initial key from authorized_keys
+  ansible.builtin.lineinfile:
+    path: "/var/lib/ansible-user/.ssh/authorized_keys"
+    regexp: '{{ item }}'
+    state: absent
+  with_items: "{{ keys_to_remove }}"
+
+- name: Add local /ssh_keys/*.pub under the ADMIN KEYS block
+  ansible.builtin.blockinfile:
+    path: "/var/lib/ansible-user/.ssh/authorized_keys"
+    marker: "### {mark} ADMIN KEYS ###"
+    block: |
+      {% for key_file in lookup('fileglob', local_keys_dir ~ '/*.pub', wantlist=True) | sort %}
+      {{ lookup('file', key_file) }}
+      {% endfor %}
+    owner: "ansible-user"
+    group: "ansible-user"
+    mode: '0600'
+    create: yes
+

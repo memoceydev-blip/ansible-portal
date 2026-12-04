@@ -1,0 +1,14 @@
+- hosts: all
+  gather_facts: no
+  become: yes
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/join_ad.yml"
+  vars_prompt:
+  - name: ad_password
+    prompt: "Enter the Active Directory password"
+    private: yes
+    
+  tasks:
+#  - import_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/update_ubuntu_repos.yaml "
+#  - import_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/ubuntu_full_upgrade_and_reboot.yaml"
+  - import_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/join_ad.yaml"

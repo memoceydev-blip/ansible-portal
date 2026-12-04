@@ -1,0 +1,8 @@
+---
+- hosts: all
+  become: yes
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/reset_ssh_user_keys.yaml"
+  tasks:
+  - name: Reset keys
+    include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/reset_ssh_user_keys.yaml"

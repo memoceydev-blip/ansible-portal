@@ -1,0 +1,3 @@
+---
+local_keys_dir: "{{ lookup('env', 'ANSIBLE_HOME') }}/ssh_keys"
+keys_to_remove: []

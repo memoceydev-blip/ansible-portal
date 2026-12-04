@@ -1,0 +1,72 @@
+---
+- name: Check if UEMS Agent is already installed
+  ansible.builtin.stat:
+    path: "{{ install_dir }}/bin/dcagentservice"
+  register: agent_installed
+
+- name: Install prerequisite packages (Debian/Ubuntu)
+  ansible.builtin.apt:
+    name:
+      - unzip
+      - tar
+      - xz-utils
+    state: present
+    update_cache: true
+  when:
+    - not agent_installed.stat.exists
+    - ansible_os_family == "Debian"
+
+- name: Create temporary extraction directory
+  ansible.builtin.file:
+    path: "{{ temp_dir }}"
+    state: directory
+    mode: "0700"
+  when: not agent_installed.stat.exists
+
+- name: Copy and extract agent zip from files directory
+  ansible.builtin.unarchive:
+    src: "{{ agent_zip_name }}"
+    dest: "{{ temp_dir }}"
+  when: not agent_installed.stat.exists
+
+- name: Find the extracted .bin installer file
+  ansible.builtin.find:
+    paths: "{{ temp_dir }}"
+    patterns: "*.bin"
+  register: bin_files
+  when: not agent_installed.stat.exists
+
+- name: Fail if no .bin installer was found in the zip
+  ansible.builtin.fail:
+    msg: "No .bin installer file found inside {{ agent_zip_name }}"
+  when:
+    - not agent_installed.stat.exists
+    - bin_files.matched == 0
+
+- name: Ensure the .bin installer is executable
+  ansible.builtin.file:
+    path: "{{ bin_files.files[0].path }}"
+    mode: "0755"
+  when: not agent_installed.stat.exists
+
+- name: Run the UEMS Agent installer with full root environment
+  ansible.builtin.shell:
+    cmd: "./{{ bin_files.files[0].path | basename }}"
+    chdir: "{{ temp_dir }}"
+  become: true
+  become_method: sudo
+  become_flags: "-i"
+  register: install_output
+  changed_when: "'Installed Successfully' in install_output.stdout"
+  when: not agent_installed.stat.exists
+
+- name: Clean up temporary installation files
+  ansible.builtin.file:
+    path: "{{ temp_dir }}"
+    state: absent
+
+- name: Refresh systemd daemon
+  ansible.builtin.systemd:
+    daemon_reload: true
+  when: install_output is changed
+

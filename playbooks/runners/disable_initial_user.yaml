@@ -1,0 +1,7 @@
+- hosts: all
+  become: yes
+  gather_facts: no
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/disable_initial_user.yaml"
+  tasks:
+  - include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/disable_initial_user.yaml"

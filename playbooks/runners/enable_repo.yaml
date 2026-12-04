@@ -1,0 +1,23 @@
+- hosts: all
+  gather_facts: false
+  become: yes
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/enable_repo.yaml"
+  vars_prompt:
+    - name: selected_key
+      prompt: "Select a repo [{{ repos.keys() | join(', ') }} ]"
+      default: "docker"
+      private: false
+  pre_tasks:
+  - name: Validate key exists in dictionary
+    ansible.builtin.assert:
+      that:
+        - selected_key in repos.keys()
+      fail_msg: "Invalid key '{{ selected_key }}'. Available keys: {{ repos.keys() | join(', ') }}"
+
+  - name: Set active user fact
+    ansible.builtin.set_fact:
+      repo: "{{ repos[selected_key] }}"
+  tasks:
+  - import_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/enable_repo.yaml" 
+

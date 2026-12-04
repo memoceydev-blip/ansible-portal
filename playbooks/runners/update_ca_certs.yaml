@@ -1,0 +1,8 @@
+- hosts: all
+  become: yes
+  gather_facts: false
+  vars_files:
+  - "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/vars/update_ubuntu_repos.yaml"
+  tasks:
+  - import_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/update_ca_certs.yaml"
+  

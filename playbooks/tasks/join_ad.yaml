@@ -1,0 +1,44 @@
+- set_fact:
+    packages:
+      - sssd 
+      - sssd-tools 
+      - realmd 
+      - adcli 
+      - packagekit 
+      - krb5-user 
+      - libpam-modules 
+      - libpam-mkhomedir
+- import_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/install_packages.yaml"
+- name: Check current domain status
+  ansible.builtin.command: realm list
+  register: realm_status
+  changed_when: false
+
+- name: Join Active Directory domain
+  ansible.builtin.command:
+    cmd: realm join -U {{ ad_user}} {{ ad_realm }}
+    stdin: "{{ ad_password | trim }}"
+    stdin_add_newline: true
+  when: ad_realm | lower not in realm_status.stdout | lower
+  no_log: true
+
+- name: Enable automatic home directory creation on login
+  command: pam-auth-update --enable mkhomedir
+- name: Disable all users from login
+  command: realm deny --all
+- name: Permit managers to login
+  command: realm permit -g "{{ item }}"
+  with_items: "{{ ad_groups }}" 
+- name: Add admins to groups
+  user:
+    name: "{{ item }}"
+    groups:
+      - adm 
+      - cdrom 
+      - sudo 
+      - dip 
+      - plugdev 
+      - users 
+      - lxd
+    append: yes
+  with_items: "{{linux_admins}}"

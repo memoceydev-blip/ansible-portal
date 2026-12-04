@@ -1,0 +1,14 @@
+- name: Check if the user exists
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ target_user }}"
+  failed_when: false
+  register: user_check
+
+- name: Disable user account (lock password & prevent login shell)
+  ansible.builtin.user:
+    name: "{{ target_user }}"
+    password_lock: true
+    shell: /sbin/nologin
+    expires: 0
+  when: user_check.ansible_facts is defined and target_user in user_check.ansible_facts.getent_passwd

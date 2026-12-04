@@ -1,0 +1,17 @@
+- name: Copy keyring
+  copy:
+    src: "{{ repo['keyring'] }}"
+    dest: /usr/share/keyrings/
+    owner: root
+    group: root
+    mode: "0644"
+- name: Copy repo file
+  copy:
+    src: "{{ repo['repofile'] }}"
+    dest: /etc/apt/sources.list.d/    
+    owner: root
+    group: root
+    mode: "0644"
+
+
+

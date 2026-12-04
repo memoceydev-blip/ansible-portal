@@ -1,0 +1,5 @@
+---
+agent_zip_name: "LocalOffice_LinuxAgent.zip"
+temp_dir: "/tmp/uems_agent_install"
+install_dir: "/usr/local/manageengine/uems_agent"
+

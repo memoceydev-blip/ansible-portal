@@ -1,0 +1,5 @@
+- hosts: all
+  become: yes
+  gather_facts: false
+  tasks:
+  - import_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/ubuntu_full_upgrade_and_reboot.yaml "

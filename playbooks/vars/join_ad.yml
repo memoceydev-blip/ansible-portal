@@ -1,0 +1,7 @@
+﻿---
+ansible_become_password: user1234
+ad_realm: 
+linux_admins: 
+  - ansible-user
+ad_user: "{{ lookup('env', 'USER').split('@')[0] }}"
+ad_groups: []

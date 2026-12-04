@@ -1,0 +1,48 @@
+---
+- name: Read current /etc/fstab contents
+  ansible.builtin.slurp:
+    src: /etc/fstab
+  register: fstab_raw
+
+- name: Parse active entries from /etc/fstab
+  ansible.builtin.set_fact:
+    fstab_entries: >-
+      {{
+        fstab_raw.content
+        | b64decode
+        | split('\n')
+
+        | reject('match', '^\s*(#|$)')
+        | map('split')
+        | selectattr('3', 'defined')
+        | list
+      }}
+
+- name: Create timestamped backup of /etc/fstab
+  ansible.builtin.copy:
+    src: /etc/fstab
+    dest: "/etc/fstab.bak.{{ ansible_facts['date_time']['iso8601_basic_short'] }}"
+    remote_src: true
+    mode: "0644"
+  changed_when: false
+
+- name: Apply CIS Level 1 mount options to matching fstab entries
+  ansible.posix.mount:
+    src: "{{ item[0] }}"
+    path: "{{ item[1] }}"
+    fstype: "{{ item[2] }}"
+    opts: "{{ ((item[3].split(',')) + cis_mount_rules[item[1]]) | unique | join(',') }}"
+    dump: "{{ item[4] | default('0') }}"
+    passno: "{{ item[5] | default('0') }}"
+    state: present
+  loop: "{{ fstab_entries }}"
+  loop_control:
+    label: "{{ item[1] }}"
+  when: item[1] in cis_mount_rules
+  register: mount_updates
+  notify: Remount updated filesystems
+
+- name: Verify /etc/fstab syntax with findmnt
+  ansible.builtin.command: findmnt --verify --verbose
+  changed_when: false
+

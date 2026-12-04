@@ -1,0 +1,23 @@
+- name: Update apt cache and perform full upgrade
+  ansible.builtin.apt:
+    update_cache: true
+    upgrade: full
+    autoremove: true
+    autoclean: true
+  environment:
+    DEBIAN_FRONTEND: noninteractive
+
+- name: Check if a reboot is required after upgrade
+  ansible.builtin.stat:
+    path: /var/run/reboot-required
+  register: reboot_required_file
+
+- name: Reboot the machine if required
+  ansible.builtin.reboot:
+    msg: "Rebooting machine after full system upgrade"
+    connect_timeout: 5
+    reboot_timeout: 600
+    pre_reboot_delay: 0
+    post_reboot_delay: 0
+    test_command: uptime
+  when: reboot_required_file.stat.exists

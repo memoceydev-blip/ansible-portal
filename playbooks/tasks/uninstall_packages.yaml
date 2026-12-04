@@ -1,0 +1,7 @@
+- name: purge packages
+  package:
+    name: "{{ item }}"
+    state: absent
+    purge: true
+    autoremove: true
+  with_items: "{{ packages }}"

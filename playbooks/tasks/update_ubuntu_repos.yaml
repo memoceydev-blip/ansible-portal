@@ -1,0 +1,37 @@
+- name: Find all files in /etc/apt/sources.list.d/
+  ansible.builtin.find:
+    paths: /etc/apt/sources.list.d
+    file_type: any
+    hidden: true
+  register: apt_sources_files
+
+- name: Remove found files
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    state: absent
+  loop: "{{ apt_sources_files.files }}"
+  loop_control:
+    label: "{{ item.path }}"
+
+- name: Copy local source files to remote /etc/apt/sources.list.d
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /etc/apt/sources.list.d/
+    owner: root
+    group: root
+    mode: "0644"
+  with_items: "{{ sources_files}}"
+
+- name: Copy local source files to remote /usr/share/keyrings/
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: /usr/share/keyrings/
+    owner: root
+    group: root
+    mode: "0644"
+  with_items: "{{ keyrings }}"
+
+- name: Update apt cache
+  ansible.builtin.apt:
+    update_cache: true
+

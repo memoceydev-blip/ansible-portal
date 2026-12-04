@@ -1,0 +1,32 @@
+---
+cis_mount_rules:
+  "/tmp":
+    - nodev
+    - nosuid
+    - noexec
+  "/var/tmp":
+    - nodev
+    - nosuid
+    - noexec
+  "/dev/shm":
+    - nodev
+    - nosuid
+    - noexec
+  "/var/log":
+    - nodev
+    - nosuid
+    - noexec
+  "/var/log/audit":
+    - nodev
+    - nosuid
+    - noexec
+  "/home":
+    - nodev
+    - nosuid
+  "/var":
+    - nodev
+    - nosuid
+  "/opt":
+    - nodev
+    - nosuid
+

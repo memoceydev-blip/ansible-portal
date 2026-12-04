@@ -1,0 +1,32 @@
+---
+- name: Copy docker source
+  
+- name: Gather only virtualization facts
+  ansible.builtin.setup:
+    gather_subset:
+      - '!all'
+      - '!min'
+      - virtual
+      - network
+- set_fact:
+    packages:
+      - zabbix-agent2
+    metadata: "{{ 'linux vm' if (ansible_facts['virtualization_role'] | default('') == 'guest') else 'linux bm' }}"
+- name: install zabbix-agent2
+  include_tasks: "{{ lookup('env','ANSIBLE_PLAYBOOKS') }}/tasks/install_packages.yaml"
+- name: Create configfile
+  copy:
+    dest: "/etc/zabbix/zabbix_agent2.d/{{ config_name }}"
+    content: |
+      Hostname={{ansible_facts['hostname']}}
+      HostMetadata={{ metadata }}
+      Server={{ zabbix_proxies }}
+      ServerActive={{ zabbix_proxies  | replace(',', ';') }}
+    owner: root
+    group: root
+    mode: 644
+- name: Enable agent service
+  service:
+    name: zabbix-agent2
+    state: restarted
+    enabled: yes

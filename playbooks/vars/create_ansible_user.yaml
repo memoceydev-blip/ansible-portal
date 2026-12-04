@@ -1,0 +1,5 @@
+---
+target_user: "ansible-user"
+target_home: "/var/lib/{{ target_user }}"
+pubkey_path: "{{ lookup('env', 'ANSIBLE_HOME') }}/ssh_keys/ansible-user.pub"
+
